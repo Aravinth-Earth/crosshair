@@ -202,6 +202,7 @@
     try { if (typeof window.insights === 'function') window.insights(name, value); } catch (e) {}
   }
   function modeCode(m) { return m === 'warmup' ? 'w' : m === 'hardcore' ? 'h' : 's'; }
+  function cap(n, max) { n = Math.floor(Number(n) || 0); return Math.max(0, Math.min(max, n)); }
   let gameId = '';
   function mintGameId() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
@@ -226,7 +227,7 @@
   function startRun() {
     if (statsOpen) closeStats();
     if (phase.value === 'playing' && practiceKey === 'off') {
-      track('twin:abandon', modeCode(modeKey) + ':' + state.pins);
+      track('twin:abandon', modeCode(modeKey) + ':' + cap(state.pins, 99) + ':' + cap(state.time, 999));
     }
     paused = false;
     $('startOverlay').hidden = true;
@@ -243,7 +244,7 @@
 
   function toIdle() {
     if (phase.value === 'playing' && practiceKey === 'off') {
-      track('twin:abandon', modeCode(modeKey) + ':' + state.pins);
+      track('twin:abandon', modeCode(modeKey) + ':' + cap(state.pins, 99) + ':' + cap(state.time, 999));
     }
     setGameId('');
     paused = false;
@@ -300,9 +301,12 @@
 
     const mc = modeCode(run.mode);
     if (practiced) {
-      track('twin:practice', practiceKey + ':' + run.pairs + ':' + run.comboMax);
+      track('twin:practice', practiceKey + ':' + cap(run.pairs, 99) + ':' + cap(run.comboMax, 99) + ':' + cap(run.time, 999));
     } else {
-      track('twin:end', mc + ':' + run.pairs + ':' + run.comboMax + ':' + Math.round(run.syncTime) + ':' + Math.round(run.time));
+      const rankId = CH.store.rankFor(run.score).id;
+      track('twin:end', mc + ':' + cap(run.pairs, 99) + ':' + cap(run.comboMax, 99) + ':' + cap(run.syncTime, 999) + ':' + cap(run.time, 999) + ':' + cap(run.breaks, 99) + ':' + rankId);
+      track('twin:hands', mc + ':' + cap(run.leftErrPx, 999) + ':' + cap(run.rightErrPx, 999) + ':' + Math.min(999, run.leftOff).toFixed(1) + ':' + Math.min(999, run.rightOff).toFixed(1));
+      track('twin:sync', mc + ':' + cap(run.avgSync, 100) + ':' + Math.min(999, run.redSec).toFixed(1) + ':' + cap(run.breaks, 99) + ':' + cap(run.swapRecoveryMs, 9999) + ':' + cap(run.swaps, 99));
       if (res) {
         res.pbFields.forEach(function (f) { track('twin:pb', mc + ':' + f); });
         if (!res.saved) track('twin:save_failed', 'profile');
@@ -779,7 +783,7 @@
         state.comboLost = 0.9;
         state.m.breaks += 1;
         if (practiceKey === 'off') {
-          track('twin:break', modeCode(modeKey) + ':' + state.pins + ':' + Math.max(0, Math.round(state.sync)));
+          track('twin:break', modeCode(modeKey) + ':' + cap(state.pins, 99) + ':' + cap(state.sync, 100) + ':' + cap(state.time, 999));
         }
         sndBreak();
       }
@@ -817,7 +821,7 @@
     state.dwell = 0;
     state.sync = Math.min(100, state.sync + 9);
     if (practiceKey === 'off') {
-      track('twin:pair', modeCode(modeKey) + ':' + state.pins + ':' + gainedCombo);
+      track('twin:pair', modeCode(modeKey) + ':' + cap(state.pins, 99) + ':' + cap(gainedCombo, 99) + ':' + cap(state.time, 999) + ':' + cap(state.sync, 100));
     }
 
     const newR = Math.max(30 * S, baseRingRadius() * Math.pow(0.955, state.pins));
@@ -858,7 +862,7 @@
     m.awaitSwap = true;
     m.sinceSwap = 0;
     m.swapCount += 1;
-    if (practiceKey === 'off') track('twin:swap', modeCode(modeKey) + ':' + state.pins);
+    if (practiceKey === 'off') track('twin:swap', modeCode(modeKey) + ':' + cap(state.pins, 99) + ':' + cap(state.time, 999));
     sndSwap();
   }
 

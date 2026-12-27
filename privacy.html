@@ -59,13 +59,15 @@
       <thead><tr><th>Event</th><th>Value</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><td><code>twin:start</code></td><td><code>&lt;difficulty&gt;:&lt;language&gt;:&lt;sound&gt;:&lt;practice&gt;</code></td><td>A run started. Difficulty <code>w</code>/<code>s</code>/<code>h</code>; language <code>en</code>/<code>ta</code>; sound <code>on</code>/<code>off</code>; practice <code>off</code>/<code>left</code>/<code>right</code>/<code>slowmo</code>/<code>mirror</code>.</td></tr>
-        <tr><td><code>twin:pair</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;combo&gt;</code></td><td>A pair was scored in a normal run (ordinals capped at 99).</td></tr>
-        <tr><td><code>twin:swap</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;</code></td><td>The rings swapped sides during a normal run.</td></tr>
-        <tr><td><code>twin:break</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;sync&gt;</code></td><td>Combo broke under 25% sync; value is the sync percentage at that moment.</td></tr>
-        <tr><td><code>twin:abandon</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;</code></td><td>A run ended early via Home or Restart.</td></tr>
-        <tr><td><code>twin:end</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;combo&gt;:&lt;in-sync s&gt;:&lt;run s&gt;</code></td><td>A normal run ended (seconds capped at 999; combo capped at 99).</td></tr>
+        <tr><td><code>twin:pair</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;combo&gt;:&lt;seconds&gt;:&lt;sync %&gt;</code></td><td>A pair was scored in a normal run: pair number, current combo, elapsed seconds and sync at capture (capped 99 / 99 / 999 / 100).</td></tr>
+        <tr><td><code>twin:swap</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;seconds&gt;</code></td><td>The rings swapped sides during a normal run: pair number and elapsed seconds.</td></tr>
+        <tr><td><code>twin:break</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;sync %&gt;:&lt;seconds&gt;</code></td><td>Combo broke under 25% sync: pair number, sync at that moment and elapsed seconds.</td></tr>
+        <tr><td><code>twin:abandon</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;seconds&gt;</code></td><td>A run ended early via Home or Restart: pair number and elapsed seconds.</td></tr>
+        <tr><td><code>twin:end</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;combo&gt;:&lt;in-sync s&gt;:&lt;run s&gt;:&lt;breaks&gt;:&lt;rank&gt;</code></td><td>A normal run ended: pairs, best combo, in-sync seconds, run seconds, combo breaks and the rank name reached (capped 99 / 99 / 999 / 999 / 99).</td></tr>
+        <tr><td><code>twin:hands</code></td><td><code>&lt;difficulty&gt;:&lt;left px&gt;:&lt;right px&gt;:&lt;left off s&gt;:&lt;right off s&gt;</code></td><td>Hand accuracy for a normal run: mean distance from the ring centre while pinned (left / right, px), and seconds each reticle spent in the other half (capped 999).</td></tr>
+        <tr><td><code>twin:sync</code></td><td><code>&lt;difficulty&gt;:&lt;avg sync %&gt;:&lt;red-zone s&gt;:&lt;breaks&gt;:&lt;swap recovery ms&gt;:&lt;swaps&gt;</code></td><td>Sync endurance for a normal run: average sync, seconds below 25%, combo breaks, mean time to re-pin after a swap (ms) and swaps survived (capped 100 / 999.9 / 99 / 9999 / 99).</td></tr>
         <tr><td><code>twin:pb</code></td><td><code>&lt;difficulty&gt;:&lt;field&gt;</code></td><td>A new local best: <code>score</code>, <code>pairs</code>, <code>sync</code> or <code>combo</code>.</td></tr>
-        <tr><td><code>twin:practice</code></td><td><code>&lt;practice&gt;:&lt;pairs&gt;:&lt;combo&gt;</code></td><td>A practice run ended.</td></tr>
+        <tr><td><code>twin:practice</code></td><td><code>&lt;practice&gt;:&lt;pairs&gt;:&lt;combo&gt;:&lt;seconds&gt;</code></td><td>A practice run ended: practice mode, pairs, best combo and run seconds.</td></tr>
         <tr><td><code>twin:save_failed</code></td><td><code>profile</code></td><td>The browser refused to write <code>ch.v1</code>.</td></tr>
       </tbody>
     </table>
