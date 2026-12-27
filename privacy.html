@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Crosshair</title>
+<meta name="description" content="What Crosshair stores on this device, and the anonymous counts the site keeps.">
+<link rel="canonical" href="https://crosshair.332321.xyz/privacy.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090d'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%2355d6ff' stroke-width='2.4'/%3E%3Cpath d='M16 3v6M16 23v6M3 16h6M23 16h6' stroke='%23ffb454' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#07090d">
+<style>
+  :root {
+    --bg: #07090d; --panel: #10151d; --line: #232b38; --text: #f2f5f9;
+    --muted: #93a0b4; --body: #c6d0de; --left: #55d6ff;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  .wrap { width: min(760px, 100% - 2.5rem); margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+  .top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  .top a:hover { color: var(--text); }
+  .brand { font-weight: 700; letter-spacing: -.01em; color: var(--text); }
+  .brand span { color: var(--left); }
+  h1 { margin: 0 0 .6rem; font-size: clamp(2rem, 4.5vw, 2.8rem); letter-spacing: -.03em; }
+  h2 { margin: 2rem 0 .5rem; font-size: 1.05rem; letter-spacing: .02em; }
+  p, li { color: var(--body); line-height: 1.7; font-size: 15.5px; }
+  .lede { color: var(--muted); margin: 0 0 1.5rem; }
+  code { font-family: var(--mono); font-size: .88em; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  table { border-collapse: collapse; width: 100%; margin: .6rem 0 1rem; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  td code { white-space: nowrap; }
+  a { color: var(--left); text-decoration: underline; text-underline-offset: 2px; }
+  footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" class="brand">Cross<span>hair</span></a>
+    <a href="/">← Back to the game</a>
+  </header>
+
+  <main>
+    <h1>Privacy</h1>
+    <p class="lede">What Crosshair keeps, where it keeps it, and what the site counts.</p>
+
+    <h2>On this device</h2>
+    <p><strong>Your records stay in this browser.</strong> The game stores one item in <code>localStorage</code> under <code>ch.v1</code>: your settings (difficulty, practice mode, language, sound), your best record for each difficulty (score, pairs, in-sync seconds, best combo, date), your last 20 runs (scores, pairs, in-sync seconds, combo, time, and the measured skill values: average sync, red-zone seconds, combo breaks, off-field seconds, mean miss in pixels, ring-entry speed, swap recovery, swap count), the titles you earned, and totals (runs, pairs, in-sync seconds).</p>
+    <p>Export downloads a JSON copy of <code>ch.v1</code>; Import replaces it. “Reset data” in Stats deletes <code>ch.v1</code>.</p>
+    <p>There are no accounts, no cookies, no third-party scripts and nothing that identifies you. The game runs fully offline.</p>
+
+    <h2>Anonymous usage counts</h2>
+    <p>One first-party counter runs from this site's own origin: <code>/e.js</code> sends counts to <code>/e</code> here. It sets no cookie, stores no identifier, sends nothing to another host, and records no free text.</p>
+    <table>
+      <thead><tr><th>Event</th><th>Value</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>twin:start</code></td><td><code>&lt;difficulty&gt;:&lt;language&gt;:&lt;sound&gt;:&lt;practice&gt;</code></td><td>A run started. Difficulty <code>w</code>/<code>s</code>/<code>h</code>; language <code>en</code>/<code>ta</code>; sound <code>on</code>/<code>off</code>; practice <code>off</code>/<code>left</code>/<code>right</code>/<code>slowmo</code>/<code>mirror</code>.</td></tr>
+        <tr><td><code>twin:pair</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;combo&gt;</code></td><td>A pair was scored in a normal run (ordinals capped at 99).</td></tr>
+        <tr><td><code>twin:swap</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;</code></td><td>The rings swapped sides during a normal run.</td></tr>
+        <tr><td><code>twin:break</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;sync&gt;</code></td><td>Combo broke under 25% sync; value is the sync percentage at that moment.</td></tr>
+        <tr><td><code>twin:abandon</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;</code></td><td>A run ended early via Home or Restart.</td></tr>
+        <tr><td><code>twin:end</code></td><td><code>&lt;difficulty&gt;:&lt;pairs&gt;:&lt;combo&gt;:&lt;in-sync s&gt;:&lt;run s&gt;</code></td><td>A normal run ended (seconds capped at 999; combo capped at 99).</td></tr>
+        <tr><td><code>twin:pb</code></td><td><code>&lt;difficulty&gt;:&lt;field&gt;</code></td><td>A new local best: <code>score</code>, <code>pairs</code>, <code>sync</code> or <code>combo</code>.</td></tr>
+        <tr><td><code>twin:practice</code></td><td><code>&lt;practice&gt;:&lt;pairs&gt;:&lt;combo&gt;</code></td><td>A practice run ended.</td></tr>
+        <tr><td><code>twin:save_failed</code></td><td><code>profile</code></td><td>The browser refused to write <code>ch.v1</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>Alongside these, the same counter records the page view, clicks on named buttons, theme and language changes, the error class of a script error, and one page-hide dwell bucket. Every value is a fixed code or a capped number.</p>
+    <p>Each game creates one random code in memory that groups that run's events; it is discarded when the run ends and is not saved on your device. Rows carrying it are summed into aggregates after 30 days. It is never linked to another game, your device or any person.</p>
+
+    <h2>Not collected</h2>
+    <p>No name, no email, no typed text, no cookies, no persistent device or person id, no IP address stored with the counts, no third-party request. Nothing is shared with anyone else.</p>
+
+    <h2>Your control</h2>
+    <p>Delete <code>ch.v1</code> with “Reset data” in Stats. Blocking <code>/e</code> in your browser (or an ad/tracker blocker) simply stops the counts — the game is unaffected. There is no fallback and no re-identify.</p>
+  </main>
+
+  <footer>
+    <span>Crosshair · Aravinth Earth</span>
+    <span><a href="/">Play</a> · <a href="https://github.com/Aravinth-Earth/crosshair" target="_blank" rel="noopener">Source</a></span>
+  </footer>
+</div>
+<script src="/e.js" defer></script>
+</body>
+</html>

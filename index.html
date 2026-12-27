@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosshair — two-hand coordination game</title>
+<meta name="description" content="Crosshair — a two-hand browser game. Left hand on W A S D, right hand on the mouse; keep both reticles inside their drifting rings. Runs offline.">
+<link rel="canonical" href="https://crosshair.332321.xyz/">
+<meta property="og:title" content="Crosshair">
+<meta property="og:description" content="Left hand on W A S D, right hand on the mouse. Keep both reticles inside their drifting rings.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://crosshair.332321.xyz/">
+<meta property="og:site_name" content="Crosshair">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Crosshair">
+<meta name="twitter:description" content="Left hand on W A S D, right hand on the mouse. Keep both reticles inside their drifting rings.">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090d'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%2355d6ff' stroke-width='2.4'/%3E%3Cpath d='M16 3v6M16 23v6M3 16h6M23 16h6' stroke='%23ffb454' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="game" aria-hidden="true"></canvas>
+
+<!-- Pause -->
+<div class="overlay overlay--pause" id="pauseOverlay" hidden>
+  <section class="card card--sm" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <h2 id="pauseTitle" class="card-title" data-i18n="p.title">Paused</h2>
+    <div class="actions">
+      <button class="btn" type="button" id="resumeBtn" data-e="twin:resume" data-i18n="p.resume">Resume · P</button>
+      <button class="btn btn-ghost" type="button" id="pauseRestartBtn" data-e="twin:restart" data-i18n="p.restart">Restart · R</button>
+      <button class="btn btn-ghost" type="button" id="pauseHomeBtn" data-e="twin:home" data-i18n="p.home">Home · Esc</button>
+    </div>
+  </section>
+</div>
+
+<!-- Start -->
+<div class="overlay" id="startOverlay">
+  <section class="card" aria-labelledby="startTitle">
+    <div class="eyebrow">
+      <span data-i18n="s.eyebrow">One screen · two hands</span>
+      <span class="top-tools">
+        <button class="mini" type="button" id="langBtn" data-i18n="lang.switch" data-e="twin:lang">தமிழ்</button>
+        <button class="mini" type="button" id="soundBtn" aria-label="Sound" data-e="twin:sound">♪</button>
+        <button class="mini" type="button" id="fsBtn" aria-label="Fullscreen" title="Fullscreen (F)" data-e="twin:fullscreen"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </span>
+    </div>
+    <h1 id="startTitle">Crosshair</h1>
+    <p class="tamil" lang="ta">குறிவைப்பு</p>
+    <p class="lede" id="startLede" data-i18n="s.lede">Two rings drift. Keep both reticles inside their rings — fill the ring to score a pair.</p>
+
+    <div class="hands">
+      <div class="hand hand--l">
+        <h2 data-i18n="s.hand.left.title">Left hand · keyboard</h2>
+        <p data-i18n="s.hand.left.body">W A S D moves the left reticle. It slides — it has weight.</p>
+        <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></p>
+      </div>
+      <div class="hand hand--r">
+        <h2 data-i18n="s.hand.right.title">Right hand · mouse</h2>
+        <p data-i18n="s.hand.right.body">The mouse moves the right reticle 1:1. No clicks.</p>
+      </div>
+    </div>
+
+    <div class="pickrow">
+      <span class="pick-label" id="diffLabel" data-i18n="s.difficulty">Difficulty</span>
+      <div class="chips" role="group" aria-labelledby="diffLabel">
+        <button class="chip" type="button" data-mode="warmup" data-e="twin:mode" aria-pressed="false"><span data-i18n="s.mode.warmup">Warm-up</span></button>
+        <button class="chip" type="button" data-mode="standard" data-e="twin:mode" aria-pressed="true"><span data-i18n="s.mode.standard">Standard</span></button>
+        <button class="chip" type="button" data-mode="hardcore" data-e="twin:mode" aria-pressed="false"><span data-i18n="s.mode.hardcore">Hardcore</span></button>
+      </div>
+    </div>
+    <p class="modenote" id="modeNote"></p>
+
+    <div class="pickrow">
+      <span class="pick-label" id="practiceLabel" data-i18n="s.practice">Practice</span>
+      <div class="chips" role="group" aria-labelledby="practiceLabel">
+        <button class="chip" type="button" data-practice="off" data-e="twin:practice" aria-pressed="true"><span data-i18n="s.practice.off">Off</span></button>
+        <button class="chip" type="button" data-practice="left" data-e="twin:practice" aria-pressed="false"><span data-i18n="s.practice.left">Left drill</span><span class="lock" data-i18n="s.locked">locked</span></button>
+        <button class="chip" type="button" data-practice="right" data-e="twin:practice" aria-pressed="false"><span data-i18n="s.practice.right">Mouse drill</span><span class="lock" data-i18n="s.locked">locked</span></button>
+        <button class="chip" type="button" data-practice="slowmo" data-e="twin:practice" aria-pressed="false"><span data-i18n="s.practice.slowmo">Slow-Mo</span><span class="lock" data-i18n="s.locked">locked</span></button>
+        <button class="chip" type="button" data-practice="mirror" data-e="twin:practice" aria-pressed="false"><span data-i18n="s.practice.mirror">Mirror</span><span class="lock" data-i18n="s.locked">locked</span></button>
+      </div>
+    </div>
+    <p class="modenote" id="practiceNote"></p>
+    <p class="modenote modenote--lock" id="unlockNote" hidden></p>
+
+    <details class="more">
+      <summary data-i18n="r.summary">Rules &amp; numbers</summary>
+      <ul>
+        <li data-i18n="r.1">Both reticles inside their rings for 1.2s → PAIR (+100 × combo).</li>
+        <li data-i18n="r.2">Miss and SYNC drains. At 0 the run ends. Under 25% breaks the combo.</li>
+        <li data-i18n="r.3">In-sync seconds also score: +10 × combo per second.</li>
+        <li data-i18n="r.4">Every pair the rings shrink ×0.955 and drift ×1.085 faster.</li>
+        <li data-i18n="r.5">Every 12s the rings swap sides: follow the ring, not the half.</li>
+      </ul>
+    </details>
+
+    <div class="actions">
+      <button class="btn" type="button" id="startBtn" data-e="twin:start-btn" data-i18n="s.start">Start · Space</button>
+      <button class="btn btn-ghost" type="button" id="statsBtn" data-e="twin:stats-open" data-i18n="s.stats">Stats · S</button>
+      <span class="hint" data-i18n="s.hints">P pause · R restart · M sound · F fullscreen · L language</span>
+    </div>
+    <p class="small-screen" data-i18n="s.small">This build wants a laptop or desktop screen with a mouse.</p>
+    <p class="note">
+      <span data-i18n="s.local">Local only — records stay in this browser. No account, no cookies, no network.</span>
+      <span class="note-links"><a href="/privacy.html" data-i18n="s.privacy">Privacy</a> · <a href="https://github.com/Aravinth-Earth/crosshair" target="_blank" rel="noopener">Source</a></span>
+    </p>
+  </section>
+</div>
+
+<!-- Run over -->
+<div class="overlay" id="overOverlay" hidden>
+  <section class="card" aria-labelledby="overTitle">
+    <div class="eyebrow">
+      <span id="overEyebrow">Run over</span>
+      <span id="overMeta">—</span>
+    </div>
+    <div class="over-head">
+      <h1 id="overTitle" data-i18n="e.title">Sync lost</h1>
+      <span class="rank-chip" id="overRank">
+        <span class="rank-k" data-i18n="e.rankLabel">Rank</span>
+        <strong id="overRankName">Rookie</strong>
+        <span class="rank-up" id="overRankUp" hidden data-i18n="e.newRank">New rank</span>
+      </span>
+    </div>
+    <p class="over-score"><strong id="overScore">0</strong><span data-i18n="e.score">Score</span></p>
+    <p class="practice-badge" id="overPractice" hidden data-i18n="e.practiceBadge">Practice run — not saved</p>
+    <div class="stats">
+      <div class="stat"><span data-i18n="e.pairs">Pairs</span><strong id="overPairs">0</strong></div>
+      <div class="stat"><span data-i18n="e.sync">In sync</span><strong id="overSync">0:00</strong></div>
+      <div class="stat"><span data-i18n="e.combo">Best combo</span><strong id="overCombo">×1</strong></div>
+      <div class="stat"><span data-i18n="e.time">Time</span><strong id="overTime">0:00</strong></div>
+    </div>
+    <p class="over-newtitles" id="overNewTitles" hidden></p>
+    <p class="over-next" id="overNext" hidden></p>
+    <div class="actions">
+      <button class="btn" type="button" id="retryBtn" data-e="twin:retry" data-i18n="e.retry">Retry · R</button>
+      <button class="btn btn-ghost" type="button" id="overStatsBtn" data-e="twin:stats-open" data-i18n="e.statsBtn">Stats · S</button>
+      <button class="btn btn-ghost" type="button" id="menuBtn" data-e="twin:home" data-i18n="e.home">Home</button>
+      <button class="btn btn-ghost" type="button" id="copyBtn" data-e="twin:copy" data-i18n="e.copy">Copy result</button>
+      <span class="hint" id="copyNote" aria-live="polite"></span>
+    </div>
+  </section>
+</div>
+
+<!-- Stats / personal dashboard -->
+<div class="overlay overlay--stats" id="statsOverlay" hidden>
+  <section class="stats-panel" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <header class="stats-head">
+      <div>
+        <h2 id="statsTitle" data-i18n="st.title">Stats</h2>
+        <p class="stats-sub" data-i18n="st.sub">Local profile — this browser only</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" id="statsCloseBtn" data-e="twin:stats-close" data-i18n="st.close">Close · Esc</button>
+    </header>
+    <div id="statsBody"></div>
+  </section>
+</div>
+
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/version.js"></script>
+<script src="js/game.js"></script>
+<script src="/e.js" defer></script>
+</body>
+</html>

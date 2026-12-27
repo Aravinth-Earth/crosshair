@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "crosshair",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page"
+  },
+  "build": {
+    "command": "node scripts/build-version.mjs"
+  },
+  "routes": [
+    { "pattern": "crosshair.332321.xyz", "custom_domain": true }
+  ],
+  /* Preview builds on pull requests run `wrangler preview`, which refuses to
+     start without this block. It can be empty. */
+  "previews": {}
+}
