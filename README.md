@@ -57,7 +57,10 @@ The page loads one first-party counter from its own origin (`/e.js` → `/e`),
 provided by the `insights` Worker. It sets no cookie and stores no identifier.
 The game emits bounded events through `window.insights(name, value)` only while
 the tracker is present (local dev has none, so calls are no-ops): `twin:start`,
-`twin:pair`, `twin:swap`, `twin:break`, `twin:abandon`, `twin:end`, `twin:pb`,
+`twin:pair` (progress, pace, sync at each pair), `twin:swap`, `twin:break`,
+`twin:abandon`, `twin:end` (pairs, combo, sync time, duration, breaks, rank),
+`twin:hands` (mean miss distance per hand, off-field seconds), `twin:sync`
+(average sync, red-zone seconds, swap recovery, swaps), `twin:pb`,
 `twin:practice` and `twin:save_failed`. Values are fixed codes and capped
 numbers; see `privacy.html` for the full table. Each game also sets one random
 in-memory code (`window.__insightsGameId`) to group its own events; it is
